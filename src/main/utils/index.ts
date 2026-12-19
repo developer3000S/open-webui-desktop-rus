@@ -427,6 +427,11 @@ const pythonEnv = (extra: Record<string, string> = {}): Record<string, string> =
   // Требуется для корректной компиляции sentencepiece==0.2.3
   if (process.platform === 'darwin') {
     base['MACOSX_DEPLOYMENT_TARGET'] = '10.13'
+    // Для CMake и компилятора, чтобы избежать флага -mmacosx-version-min=10.9
+    base['CMAKE_OSX_DEPLOYMENT_TARGET'] = '10.13'
+    base['CXXFLAGS'] = '-mmacosx-version-min=10.13'
+    base['CFLAGS'] = '-mmacosx-version-min=10.13'
+    base['LDFLAGS'] = '-mmacosx-version-min=10.13'
     // Пытаемся получить SDKROOT через xcrun, иначе используем стандартный путь
     try {
       // Предпочтительно использовать xcrun для определения SDK
