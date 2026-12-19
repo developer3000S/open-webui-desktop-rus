@@ -423,6 +423,22 @@ export const getProcessEnv = (extra: Record<string, string> = {}): Record<string
 const pythonEnv = (extra: Record<string, string> = {}): Record<string, string> => {
   const base = getProcessEnv(extra)
 
+  // Настройка среды сборки для macOS
+  // Требуется для корректной компиляции sentencepiece==0.2.3
+  if (process.platform === 'darwin') {
+    base['MACOSX_DEPLOYMENT_TARGET'] = '10.13'
+    // Пытаемся получить SDKROOT через xcrun, иначе используем стандартный путь
+    try {
+      // Предпочтительно использовать xcrun для определения SDK
+      const { execSync } = require('child_process')
+      const sdkPath = execSync('xcrun --sdk macosx --show-sdk-path', { stdio: 'pipe' }).toString().trim()
+      base['SDKROOT'] = sdkPath
+    } catch {
+      // Фоллбек на типичный путь установки Xcode
+      base['SDKROOT'] = '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk'
+    }
+  }
+
   if (process.platform === 'win32') {
     // python.exe lives at the root of the installation directory on Windows
     const pythonDir = getPythonInstallationDir()
