@@ -393,7 +393,14 @@ export const getPythonExecutablePath = (envPath: string) => {
   return path.normalize(path.join(envPath, 'bin', 'python'))
 }
 
-export const getPythonPath = (installationDir?: string) => {
+export const getPythonPath = (installationDir?: string): string => {
+  // Назначаем системный Python через Homebrew (для macOS)
+  if (process.platform === 'darwin') {
+    const homebrewArm64 = '/opt/homebrew/bin/python3'
+    const homebrewIntel = '/usr/local/bin/python3'
+    if (fs.existsSync(homebrewArm64)) return homebrewArm64
+    if (fs.existsSync(homebrewIntel)) return homebrewIntel
+  }
   return path.normalize(getPythonExecutablePath(installationDir || getPythonInstallationDir()))
 }
 
@@ -528,9 +535,10 @@ export const installPackage = (packageName: string, version?: string, onStatus?:
       pythonPath,
       [
         '-m',
-        'uv',
         'pip',
         'install',
+        '--no-cache-dir',
+        '--force-reinstall',
         ...(repair ? ['--reinstall'] : []),
         ...(version ? [`${packageName}==${version}`] : [packageName, '-U'])
       ],
