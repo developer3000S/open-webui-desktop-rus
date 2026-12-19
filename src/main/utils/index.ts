@@ -423,20 +423,14 @@ export const getProcessEnv = (extra: Record<string, string> = {}): Record<string
 const pythonEnv = (extra: Record<string, string> = {}): Record<string, string> => {
   const base = getProcessEnv(extra)
 
-  // --- macOS: фиксированная минимальная веретация SDK следует последним флагам ---
   if (process.platform === 'darwin') {
-    base['MACOSX_DEPLOYMENT_TARGET'] = '14.0'
-    base['CMAKE_OSX_DEPLOYMENT_TARGET'] = '14.0'
-
-    // Компиллятор: отключаем доступность символов libc++ и устанавливаем target macOS
-    base['CXXFLAGS'] = '-mmacosx-version-min=14.0 -D_LIBCPP_DISABLE_AVAILABILITY'
-    base['CFLAGS'] = '-mmacosx-version-min=14.0 -D_LIBCPP_DISABLE_AVAILABILITY'
-    base['LDFLAGS'] = '-mmacosx-version-min=14.0'
-
-    // Linker
-    base['CMAKE_SHARED_LINKER_FLAGS'] = '-mmacosx-version-min=14.0'
-    base['CMAKE_EXE_LINKER_FLAGS'] = '-mmacosx-version-min=14.0'
-
+    base['MACOSX_DEPLOYMENT_TARGET'] = '11.0'
+    base['CMAKE_OSX_DEPLOYMENT_TARGET'] = '11.0'
+    base['CXXFLAGS'] = '-mmacosx-version-min=11.0 -D_LIBCPP_DISABLE_AVAILABILITY'
+    base['CFLAGS'] = '-mmacosx-version-min=11.0 -D_LIBCPP_DISABLE_AVAILABILITY'
+    base['LDFLAGS'] = '-mmacosx-version-min=11.0'
+    base['CMAKE_SHARED_LINKER_FLAGS'] = '-mmacosx-version-min=11.0'
+    base['CMAKE_EXE_LINKER_FLAGS'] = '-mmacosx-version-min=11.0'
     base['SYSTEM_VERSION_COMPAT'] = '0'
 
     try {
