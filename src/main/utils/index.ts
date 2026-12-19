@@ -542,7 +542,6 @@ export const installPackage = (packageName: string, version?: string, onStatus?:
         'uv',
         'pip',
         'install',
-        '--only-binary=:all:',
         ...(repair ? ['--reinstall'] : []),
         ...(version ? [`${packageName}==${version}`] : [packageName, '-U'])
       ],
