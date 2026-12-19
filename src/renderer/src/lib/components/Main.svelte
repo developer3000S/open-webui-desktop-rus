@@ -69,14 +69,26 @@
       in:fade={{ duration: 150 }}
       out:fade={{ duration: 100 }}
       onclick={() => (settingsOpen = false)}
+      onkeydown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          settingsOpen = false;
+        }
+      }}
       role="button"
-      tabindex="-1"
+      tabindex="0"
+      aria-label="Настройки"
     >
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         class="w-full h-[calc(100dvh-64px)] max-h-[calc(100dvh-64px)] rounded-[32px] overflow-hidden shadow-2xl"
         in:fade={{ duration: 150 }}
         onclick={(e) => e.stopPropagation()}
+        onkeydown={(e) => {
+          // Предотвращаем завершение клика на фоне, оставляя фокус внутри
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+        role="presentation"
       >
         <Settings bind:settingsTab onClose={() => (settingsOpen = false)} />
       </div>

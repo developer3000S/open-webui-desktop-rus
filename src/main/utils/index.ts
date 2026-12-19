@@ -423,29 +423,37 @@ export const getProcessEnv = (extra: Record<string, string> = {}): Record<string
 const pythonEnv = (extra: Record<string, string> = {}): Record<string, string> => {
   const base = getProcessEnv(extra)
 
-  // Настройка среды сборки для macOS
-  // Требуется для корректной компиляции sentencepiece==0.2.3
+  // --- macOS: фиксированная минимальная веретация SDK следует последним флагам ---
   if (process.platform === 'darwin') {
-    base['MACOSX_DEPLOYMENT_TARGET'] = '10.13'
-    // Для CMake и компилятора, чтобы избежать флага -mmacosx-version-min=10.9
-    base['CMAKE_OSX_DEPLOYMENT_TARGET'] = '10.13'
-    base['CXXFLAGS'] = '-mmacosx-version-min=10.13'
-    base['CFLAGS'] = '-mmacosx-version-min=10.13'
-    base['LDFLAGS'] = '-mmacosx-version-min=10.13'
-    // Пытаемся получить SDKROOT через xcrun, иначе используем стандартный путь
+    // Основная переменная
+    base['MACOSX_DEPLOYMENT_TARGET'] = '14.0'
+
+    // CMake
+    base['CMAKE_OSX_DEPLOYMENT_TARGET'] = '14.0'
+
+    // Компиллятор
+    base['CXXFLAGS'] = '-mmacosx-version-min=14.0'
+    base['CFLAGS'] = '-mmacosx-version-min=14.0'
+    base['LDFLAGS'] = '-mmacosx-version-min=14.0'
+
+    // Linker
+    base['CMAKE_SHARED_LINKER_FLAGS'] = '-mmacosx-version-min=14.0'
+    base['CMAKE_EXE_LINKER_FLAGS'] = '-mmacosx-version-min=14.0'
+
+    // Отключаем совместимость старых версий
+    base['SYSTEM_VERSION_COMPAT'] = '0'
+
+    // SDKROOT — получаем корректный путь
     try {
-      // Предпочтительно использовать xcrun для определения SDK
       const { execSync } = require('child_process')
       const sdkPath = execSync('xcrun --sdk macosx --show-sdk-path', { stdio: 'pipe' }).toString().trim()
       base['SDKROOT'] = sdkPath
     } catch {
-      // Фоллбек на типичный путь установки Xcode
       base['SDKROOT'] = '/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk'
     }
   }
 
   if (process.platform === 'win32') {
-    // python.exe lives at the root of the installation directory on Windows
     const pythonDir = getPythonInstallationDir()
     const currentPath = base['PATH'] || base['Path'] || ''
     base['PATH'] = `${pythonDir};${currentPath}`
@@ -534,6 +542,7 @@ export const installPackage = (packageName: string, version?: string, onStatus?:
         'uv',
         'pip',
         'install',
+        '--only-binary=:all:',
         ...(repair ? ['--reinstall'] : []),
         ...(version ? [`${packageName}==${version}`] : [packageName, '-U'])
       ],
